@@ -13,7 +13,7 @@ Each step = one small commit. Tick the box when it's committed.
 
 ### Stage A: Clean up and set up
 - [x] 1. Move the Next.js app into `web/` — `chore: move Next.js app into web/`
-- [ ] 2. Remove Prisma, node-cron, nodemon and the empty ingest route — `chore: remove Prisma and cron, backend moves to .NET`
+- [x] 2. Remove Prisma, node-cron, nodemon and the empty ingest route — `chore: remove Prisma and cron, backend moves to .NET`
 - [ ] 3. Replace the starter page with an empty app shell — `chore: replace starter page with app shell`
 - [ ] 4. Add Prettier plus `format` and `typecheck` scripts — `chore: add prettier and typecheck scripts`
 - [ ] 5. Design tokens (colours, fonts, spacing) with light and dark mode — `feat(web): add design tokens and theme`
