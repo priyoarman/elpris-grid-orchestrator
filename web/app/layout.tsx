@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,7 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Elpris Grid Orchestrator",
+  // Pages set their own title, e.g. "Prices · Elpris Grid Orchestrator".
+  title: {
+    default: "Elpris Grid Orchestrator",
+    template: "%s · Elpris Grid Orchestrator",
+  },
   description:
     "Danish electricity prices (DK1/DK2) and the cheapest times to run your devices.",
 };
@@ -29,6 +34,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <SiteHeader />
         <main className="mx-auto w-full max-w-page flex-1 px-4 py-8">
           {children}
         </main>

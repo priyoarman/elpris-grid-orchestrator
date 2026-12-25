@@ -1,12 +1,12 @@
+import { PageHeader } from "@/components/page-header";
+
 export default function Home() {
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-muted">
-          Electricity prices for DK1 and DK2 will show up here.
-        </p>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        description="Electricity prices for DK1 and DK2 will show up here."
+      />
 
       {/* Temporary preview of the price colours. Replaced in step 15. */}
       <div className="flex flex-wrap gap-3">
