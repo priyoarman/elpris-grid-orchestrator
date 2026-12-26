@@ -1,0 +1,104 @@
+import { LOCALE, TIME_ZONE } from "./locale";
+
+/** A calendar day in Copenhagen, written as "YYYY-MM-DD". */
+export type DateKey = string;
+
+const timeFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+
+// Splits an instant into its Copenhagen wall-clock parts (year, hour, ...).
+const partsFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function copenhagenParts(instant: Date) {
+  const parts: Record<string, string> = {};
+  for (const { type, value } of partsFormat.formatToParts(instant)) {
+    parts[type] = value;
+  }
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
+/** Copenhagen time of day, e.g. "14.15". */
+export function formatTime(instant: Date): string {
+  return timeFormat.format(instant);
+}
+
+/** Copenhagen date, e.g. "Sun, 29 Mar". */
+export function formatDate(instant: Date): string {
+  return dateFormat.format(instant);
+}
+
+/** Which Copenhagen calendar day an instant falls on, e.g. "2026-12-26". */
+export function toDateKey(instant: Date): DateKey {
+  const { year, month, day } = copenhagenParts(instant);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+/** How many minutes Copenhagen is ahead of UTC at this instant (60 or 120). */
+function offsetMinutes(instant: Date): number {
+  const p = copenhagenParts(instant);
+  const wallClockAsUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second,
+  );
+  const wholeSeconds = Math.floor(instant.getTime() / 1000) * 1000;
+  return (wallClockAsUtc - wholeSeconds) / 60_000;
+}
+
+/** The UTC instant when a Copenhagen day starts (local midnight). */
+function startOfDay(key: DateKey): Date {
+  const [year, month, day] = key.split("-").map(Number);
+  const midnightAsUtc = Date.UTC(year, month - 1, day);
+  // First guess with the offset at UTC midnight, then correct it once
+  // in case the guess landed on the other side of a clock change.
+  const guess = midnightAsUtc - offsetMinutes(new Date(midnightAsUtc)) * 60_000;
+  return new Date(midnightAsUtc - offsetMinutes(new Date(guess)) * 60_000);
+}
+
+/** Move a calendar day forward or back, e.g. addDays("2026-12-31", 1) -> "2027-01-01". */
+export function addDays(key: DateKey, days: number): DateKey {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * Start (inclusive) and end (exclusive) of a Copenhagen day, as UTC instants.
+ * Usually 24 hours long, but 23 hours on the last Sunday of March and
+ * 25 hours on the last Sunday of October (daylight saving time).
+ */
+export function dayBounds(key: DateKey): { start: Date; end: Date } {
+  return { start: startOfDay(key), end: startOfDay(addDays(key, 1)) };
+}
