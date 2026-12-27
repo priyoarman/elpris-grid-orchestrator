@@ -1,0 +1,46 @@
+import { describe, expect, test, vi } from "vitest";
+import { ApiError, createHttpApi } from "./http-api";
+
+/** A fake fetch that always answers with this status and JSON body. */
+function fakeFetch(status: number, body: unknown) {
+  return vi.fn<typeof fetch>(async () => Response.json(body, { status }));
+}
+
+const BASE = "http://api.test";
+
+describe("createHttpApi", () => {
+  test("asks for prices with zone and date, and turns times into Dates", async () => {
+    const fetch = fakeFetch(200, [
+      { zone: "DK1", start: "2026-12-27T13:15:00Z", spotDkkPerKwh: 0.9 },
+    ]);
+    const api = createHttpApi({ baseUrl: BASE, fetch });
+
+    const prices = await api.getSpotPrices("DK1", "2026-12-27");
+
+    const url = fetch.mock.calls[0][0];
+    expect(url.toString()).toBe(`${BASE}/prices?zone=DK1&date=2026-12-27`);
+    expect(prices[0].start).toEqual(new Date("2026-12-27T13:15:00Z"));
+  });
+
+  test("404 means 'nothing there'", async () => {
+    const api = createHttpApi({ baseUrl: BASE, fetch: fakeFetch(404, {}) });
+    expect(await api.getTariff("radius", "2026-12-27")).toBeUndefined();
+    expect(await api.getSpotPrices("DK1", "2026-12-27")).toEqual([]);
+  });
+
+  test("server errors throw an ApiError with the status", async () => {
+    const api = createHttpApi({ baseUrl: BASE, fetch: fakeFetch(500, {}) });
+    await expect(api.getTaxes("2026-12-27")).rejects.toThrow(ApiError);
+    await expect(api.getTaxes("2026-12-27")).rejects.toMatchObject({
+      status: 500,
+    });
+  });
+
+  test("throws if the server sends data with the wrong shape", async () => {
+    const api = createHttpApi({
+      baseUrl: BASE,
+      fetch: fakeFetch(200, [{ zone: "DK1", start: "not a date" }]),
+    });
+    await expect(api.getSpotPrices("DK1", "2026-12-27")).rejects.toThrow();
+  });
+});
