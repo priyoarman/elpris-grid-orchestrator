@@ -56,7 +56,7 @@ describe("pricePointSchema", () => {
 describe("tariffSchema", () => {
   test("needs exactly 24 hourly prices", () => {
     const tariff = {
-      gridCompany: "Radius",
+      gridCompanyId: "radius",
       validFrom: "2026-10-01",
       hourlyDkkPerKwh: Array(24).fill(0.2),
     };

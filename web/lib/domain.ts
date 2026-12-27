@@ -49,11 +49,19 @@ export const pricePointSchema = z.object({
 });
 export type PricePoint = z.infer<typeof pricePointSchema>;
 
-// ---------- Tariff and taxes ----------
+// ---------- Grid company, tariff and taxes ----------
+
+/** The company that owns the cables to your home (netselskab). */
+export const gridCompanySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  zone: zoneSchema,
+});
+export type GridCompany = z.infer<typeof gridCompanySchema>;
 
 /** A grid company's tariff: one price per Copenhagen hour of the day (0–23). */
 export const tariffSchema = z.object({
-  gridCompany: z.string().min(1),
+  gridCompanyId: z.string().min(1),
   validFrom: dateKey,
   hourlyDkkPerKwh: z.array(dkkPerKwh.nonnegative()).length(24),
 });
