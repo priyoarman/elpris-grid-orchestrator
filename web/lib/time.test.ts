@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { addDays, dayBounds, formatDate, formatTime, toDateKey } from "./time";
+import {
+  addDays,
+  dayBounds,
+  formatDate,
+  formatTime,
+  minutesSinceMidnight,
+  toDateKey,
+} from "./time";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -58,5 +65,16 @@ describe("dayBounds", () => {
     const { start, end } = dayBounds("2026-10-25");
     expect(start.toISOString()).toBe("2026-10-24T22:00:00.000Z");
     expect(end.getTime() - start.getTime()).toBe(25 * HOUR);
+  });
+});
+
+describe("minutesSinceMidnight", () => {
+  test("uses Copenhagen wall-clock time", () => {
+    expect(minutesSinceMidnight(new Date("2026-12-26T13:15:00Z"))).toBe(855);
+  });
+
+  test("jumps from 01.45 to 03.00 when clocks go forward", () => {
+    expect(minutesSinceMidnight(new Date("2026-03-29T00:45:00Z"))).toBe(105);
+    expect(minutesSinceMidnight(new Date("2026-03-29T01:00:00Z"))).toBe(180);
   });
 });

@@ -102,3 +102,12 @@ export function addDays(key: DateKey, days: number): DateKey {
 export function dayBounds(key: DateKey): { start: Date; end: Date } {
   return { start: startOfDay(key), end: startOfDay(addDays(key, 1)) };
 }
+
+/**
+ * Copenhagen wall-clock minutes since midnight, e.g. 14.15 -> 855.
+ * On the autumn clock change day, 02.00–03.00 happens twice.
+ */
+export function minutesSinceMidnight(instant: Date): number {
+  const { hour, minute } = copenhagenParts(instant);
+  return hour * 60 + minute;
+}
