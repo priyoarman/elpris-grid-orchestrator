@@ -1,16 +1,36 @@
 import Link from "next/link";
 import type { PriceMode } from "@/lib/total-price";
 
-const OPTIONS: { mode: PriceMode; label: string; href: string }[] = [
-  { mode: "total", label: "Total price", href: "/" },
-  { mode: "spot", label: "Spot price", href: "/?price=spot" },
+type Props = {
+  mode: PriceMode;
+  /** The page the links go to, e.g. "/" or "/prices". */
+  path?: string;
+  /** Other URL parameters to keep, e.g. { date: "2026-12-01" }. */
+  keep?: Record<string, string>;
+};
+
+const OPTIONS: { mode: PriceMode; label: string }[] = [
+  { mode: "total", label: "Total price" },
+  { mode: "spot", label: "Spot price" },
 ];
 
+/** The link for one option. Total is the default, so it has no ?price=. */
+export function toggleHref(
+  mode: PriceMode,
+  path = "/",
+  keep: Record<string, string> = {},
+): string {
+  const query = new URLSearchParams(keep);
+  if (mode === "spot") query.set("price", "spot");
+  const text = query.toString();
+  return text ? `${path}?${text}` : path;
+}
+
 /**
- * Switches what the dashboard shows. The choice lives in the URL, so it
+ * Switches which price is shown. The choice lives in the URL, so it
  * works without JavaScript and the server can read it.
  */
-export function PriceModeToggle({ mode }: { mode: PriceMode }) {
+export function PriceModeToggle({ mode, path = "/", keep = {} }: Props) {
   return (
     <div
       role="group"
@@ -22,7 +42,7 @@ export function PriceModeToggle({ mode }: { mode: PriceMode }) {
         return (
           <Link
             key={option.mode}
-            href={option.href}
+            href={toggleHref(option.mode, path, keep)}
             scroll={false}
             aria-current={selected ? "true" : undefined}
             className={`rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${

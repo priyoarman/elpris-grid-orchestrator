@@ -1,4 +1,5 @@
 import type { PricePoint, Tariff, Taxes } from "@/lib/domain";
+import { withVat } from "@/lib/prices";
 import { minutesSinceMidnight } from "@/lib/time";
 
 /** Which price the dashboard shows. */
@@ -43,4 +44,21 @@ export function priceBreakdown(
     parts.spot + parts.gridTariff + parts.electricityTax + parts.energinet;
   const vat = includeVat ? beforeVat * taxes.vatRate : 0;
   return { ...parts, vat, total: beforeVat + vat };
+}
+
+/**
+ * A function that gives the price to show for a slot on one day.
+ * "total" needs that day's tariff and taxes; without them it shows spot.
+ */
+export function pricerFor(
+  mode: PriceMode,
+  includeVat: boolean,
+  tariff?: Tariff,
+  taxes?: Taxes,
+): (point: PricePoint) => number {
+  const vatRate = includeVat ? (taxes?.vatRate ?? 0) : 0;
+  return (p) =>
+    mode === "total" && tariff && taxes
+      ? priceBreakdown(p, tariff, taxes, includeVat).total
+      : withVat(p.spotDkkPerKwh, vatRate);
 }

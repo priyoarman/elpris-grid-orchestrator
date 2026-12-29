@@ -5,6 +5,7 @@ import {
   formatDate,
   formatTime,
   minutesSinceMidnight,
+  parseDateKey,
   toDateKey,
 } from "./time";
 
@@ -76,5 +77,29 @@ describe("minutesSinceMidnight", () => {
   test("jumps from 01.45 to 03.00 when clocks go forward", () => {
     expect(minutesSinceMidnight(new Date("2026-03-29T00:45:00Z"))).toBe(105);
     expect(minutesSinceMidnight(new Date("2026-03-29T01:00:00Z"))).toBe(180);
+  });
+});
+
+describe("parseDateKey", () => {
+  test("accepts a real date", () => {
+    expect(parseDateKey("2026-12-01", "2026-12-29")).toBe("2026-12-01");
+    expect(parseDateKey("2028-02-29", "2026-12-29")).toBe("2028-02-29"); // leap year
+  });
+
+  test("anything else gives the fallback", () => {
+    for (const bad of [
+      undefined,
+      "",
+      "yesterday",
+      "2026-2-1",
+      "2026-02-30",
+      "2027-02-29",
+    ]) {
+      expect(parseDateKey(bad, "2026-12-29"), String(bad)).toBe("2026-12-29");
+    }
+  });
+
+  test("uses the first value if the parameter appears twice", () => {
+    expect(parseDateKey(["2026-12-01", "2026-12-02"], "x")).toBe("2026-12-01");
   });
 });

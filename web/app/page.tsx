@@ -12,12 +12,11 @@ import {
 } from "@/components/price-windows-card";
 import { getApi } from "@/lib/api";
 import { buildChartData } from "@/lib/chart";
-import type { PricePoint, Tariff, Taxes } from "@/lib/domain";
-import { findSlotIndex, priceLevel, slotEnd, withVat } from "@/lib/prices";
+import { findSlotIndex, priceLevel, slotEnd } from "@/lib/prices";
 import { getSettings } from "@/lib/settings-server";
 import { formatKrPerKwh } from "@/lib/money";
 import { addDays, formatDate, formatTime, toDateKey } from "@/lib/time";
-import { parsePriceMode, priceBreakdown } from "@/lib/total-price";
+import { parsePriceMode, priceBreakdown, pricerFor } from "@/lib/total-price";
 import { findWindows, type PriceWindow } from "@/lib/windows";
 
 /** Window lengths to look for, shortest first. The last one is shaded on the chart. */
@@ -64,16 +63,13 @@ export default async function DashboardPage({ searchParams }: Props) {
   const asked = parsePriceMode(query.price);
   const mode = totalAvailable ? asked : "spot";
 
-  /** The price to show for a slot, for one day's tariff and taxes. */
-  function pricer(tariff?: Tariff, taxes?: Taxes) {
-    const vatRate = includeVat ? (taxes?.vatRate ?? 0) : 0;
-    return (p: PricePoint) =>
-      mode === "total" && tariff && taxes
-        ? priceBreakdown(p, tariff, taxes, includeVat).total
-        : withVat(p.spotDkkPerKwh, vatRate);
-  }
-  const priceToday = pricer(tariffToday, taxesToday);
-  const priceTomorrow = pricer(tariffTomorrow, taxesTomorrow);
+  const priceToday = pricerFor(mode, includeVat, tariffToday, taxesToday);
+  const priceTomorrow = pricerFor(
+    mode,
+    includeVat,
+    tariffTomorrow,
+    taxesTomorrow,
+  );
 
   const index = findSlotIndex(prices, now);
   const current = prices[index];

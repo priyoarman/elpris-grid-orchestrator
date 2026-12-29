@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { PricePoint, Tariff, Taxes } from "@/lib/domain";
-import { parsePriceMode, priceBreakdown } from "./total-price";
+import { parsePriceMode, priceBreakdown, pricerFor } from "./total-price";
 
 // Grid tariff = the hour number in øre, so each hour is easy to recognise.
 const tariff: Tariff = {
@@ -70,5 +70,24 @@ describe("parsePriceMode", () => {
   test("reads spot, also when the parameter appears twice", () => {
     expect(parsePriceMode("spot")).toBe("spot");
     expect(parsePriceMode(["spot", "total"])).toBe("spot");
+  });
+});
+
+describe("pricerFor", () => {
+  const point = at("2026-12-29T17:15:00Z"); // 18.15, spot 1
+
+  test("total adds everything", () => {
+    expect(pricerFor("total", true, tariff, taxes)(point)).toBeCloseTo(
+      (1 + 0.18 + 0.01 + 0.13) * 1.25,
+    );
+  });
+
+  test("spot only adds VAT when it is switched on", () => {
+    expect(pricerFor("spot", true, tariff, taxes)(point)).toBe(1.25);
+    expect(pricerFor("spot", false, tariff, taxes)(point)).toBe(1);
+  });
+
+  test("total without a tariff falls back to spot", () => {
+    expect(pricerFor("total", false, undefined, taxes)(point)).toBe(1);
   });
 });

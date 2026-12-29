@@ -111,3 +111,17 @@ export function minutesSinceMidnight(instant: Date): number {
   const { hour, minute } = copenhagenParts(instant);
   return hour * 60 + minute;
 }
+
+/**
+ * Reads a "YYYY-MM-DD" date from the URL. Anything else, including dates
+ * that don't exist like "2026-02-30", gives `fallback`.
+ */
+export function parseDateKey(
+  value: string | string[] | undefined,
+  fallback: DateKey,
+): DateKey {
+  const text = Array.isArray(value) ? value[0] : value;
+  if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return fallback;
+  // A real date survives the round trip; "2026-02-30" turns into "2026-03-02".
+  return addDays(text, 0) === text ? text : fallback;
+}
