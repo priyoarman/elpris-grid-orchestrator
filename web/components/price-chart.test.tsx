@@ -5,9 +5,14 @@ import { mockSpotPrices } from "@/lib/mock/spot-prices";
 import { PriceChart } from "./price-chart";
 
 const data = buildChartData(
-  [{ label: "Today", points: mockSpotPrices("DK1", "2026-12-29") }],
+  [
+    {
+      label: "Today",
+      points: mockSpotPrices("DK1", "2026-12-29"),
+      priceOf: (p) => p.spotDkkPerKwh,
+    },
+  ],
   new Date("2026-12-29T11:00:00Z"), // 12.00 Copenhagen = slot 48
-  0.25,
 );
 
 function renderChart() {

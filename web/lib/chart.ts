@@ -1,6 +1,6 @@
 import type { PricePoint } from "@/lib/domain";
 import { formatKroner, formatKrPerKwh } from "@/lib/money";
-import { SLOT_MS, slotEnd, withVat } from "@/lib/prices";
+import { SLOT_MS, slotEnd } from "@/lib/prices";
 import { formatDate, formatTime, minutesSinceMidnight } from "@/lib/time";
 
 /*
@@ -11,7 +11,7 @@ import { formatDate, formatTime, minutesSinceMidnight } from "@/lib/time";
  */
 
 export type ChartSlot = {
-  price: number; // DKK per kWh, with VAT if asked for
+  price: number; // DKK per kWh: spot or total, as the page chose
   priceLabel: string; // "1,25 kr./kWh"
   timeLabel: string; // "Tue, 29 Dec · 14.15–14.30"
 };
@@ -28,19 +28,22 @@ export type ChartData = {
   nowX: number | null;
 };
 
-export type ChartDay = { label: string; points: PricePoint[] };
+export type ChartDay = {
+  label: string;
+  points: PricePoint[];
+  /** The price to draw for a slot (spot or total, with or without VAT). */
+  priceOf: (point: PricePoint) => number;
+};
 
-export function buildChartData(
-  days: ChartDay[],
-  now: Date,
-  vatRate: number,
-): ChartData {
+export function buildChartData(days: ChartDay[], now: Date): ChartData {
   const shown = days.filter((d) => d.points.length > 0);
   const points = shown.flatMap((d) => d.points);
   const tickHours = shown.length > 1 ? 6 : 3; // fewer labels for two days
 
-  const slots = points.map((p) => {
-    const price = withVat(p.spotDkkPerKwh, vatRate);
+  const priced = shown.flatMap((d) =>
+    d.points.map((p) => ({ p, price: d.priceOf(p) })),
+  );
+  const slots = priced.map(({ p, price }) => {
     return {
       price,
       priceLabel: formatKrPerKwh(price),

@@ -3,7 +3,10 @@ import { formatKrPerKwh } from "@/lib/money";
 import type { PriceLevel } from "@/lib/prices";
 import { formatTime } from "@/lib/time";
 
+export type BreakdownRow = { label: string; value: number };
+
 type Props = {
+  title: string;
   zone: Zone;
   /** DKK per kWh, already with VAT if includeVat is true. */
   price: number;
@@ -12,6 +15,8 @@ type Props = {
   end: Date;
   level: PriceLevel;
   nextPrice?: number;
+  /** The parts of the total. The last row is the total itself. */
+  breakdown?: BreakdownRow[];
 };
 
 // Full class names, written out so Tailwind can find them in the code.
@@ -22,7 +27,8 @@ const LEVEL_STYLES: Record<PriceLevel, { label: string; className: string }> = {
 };
 
 export function CurrentPriceCard(props: Props) {
-  const { zone, price, includeVat, start, end, level, nextPrice } = props;
+  const { title, zone, price, includeVat, start, end, level } = props;
+  const { nextPrice, breakdown } = props;
   const style = LEVEL_STYLES[level];
 
   return (
@@ -32,7 +38,7 @@ export function CurrentPriceCard(props: Props) {
     >
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="current-price-title" className="font-medium">
-          Spot price right now
+          {title}
         </h2>
         <span className={`text-sm font-semibold ${style.className}`}>
           {style.label} for today
@@ -55,6 +61,27 @@ export function CurrentPriceCard(props: Props) {
             {formatKrPerKwh(nextPrice)}
           </span>
         </p>
+      )}
+
+      {breakdown && (
+        <dl className="mt-2 flex flex-col border-t border-border pt-3 text-sm">
+          {breakdown.map((row, i) => {
+            const isTotal = i === breakdown.length - 1;
+            return (
+              <div
+                key={row.label}
+                className={`flex justify-between gap-4 py-0.5 ${
+                  isTotal
+                    ? "mt-1 border-t border-border pt-2 font-semibold"
+                    : ""
+                }`}
+              >
+                <dt className={isTotal ? "" : "text-muted"}>{row.label}</dt>
+                <dd className="tabular-nums">{formatKrPerKwh(row.value)}</dd>
+              </div>
+            );
+          })}
+        </dl>
       )}
     </section>
   );

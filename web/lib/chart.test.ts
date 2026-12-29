@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { mockSpotPrices } from "@/lib/mock/spot-prices";
+import type { PricePoint } from "@/lib/domain";
 import { buildChartData, niceTicks } from "./chart";
+
+const spot = (p: PricePoint) => p.spotDkkPerKwh;
 
 describe("niceTicks", () => {
   test("picks round values that cover the range", () => {
@@ -27,11 +30,10 @@ describe("buildChartData", () => {
   test("puts both days on one axis and marks where each begins", () => {
     const data = buildChartData(
       [
-        { label: "Today", points: today },
-        { label: "Tomorrow", points: tomorrow },
+        { label: "Today", points: today, priceOf: spot },
+        { label: "Tomorrow", points: tomorrow, priceOf: spot },
       ],
       noon,
-      0,
     );
     expect(data.slots).toHaveLength(192);
     expect(data.days).toEqual([
@@ -54,42 +56,47 @@ describe("buildChartData", () => {
   test("skips a day with no prices yet", () => {
     const data = buildChartData(
       [
-        { label: "Today", points: today },
-        { label: "Tomorrow", points: [] },
+        { label: "Today", points: today, priceOf: spot },
+        { label: "Tomorrow", points: [], priceOf: spot },
       ],
       noon,
-      0,
     );
     expect(data.days).toEqual([{ index: 0, label: "Today" }]);
     expect(data.xTicks).toHaveLength(8); // every 3 hours
   });
 
   test("places 'now' in slot units", () => {
-    const data = buildChartData([{ label: "Today", points: today }], noon, 0);
+    const data = buildChartData(
+      [{ label: "Today", points: today, priceOf: spot }],
+      noon,
+    );
     expect(data.nowX).toBe(48); // 12.00 = slot 48
     const tomorrowOnly = buildChartData(
-      [{ label: "Tomorrow", points: tomorrow }],
+      [{ label: "Tomorrow", points: tomorrow, priceOf: spot }],
       noon,
-      0,
     );
     expect(tomorrowOnly.nowX).toBeNull();
   });
 
-  test("adds VAT and formats labels on the server", () => {
+  test("draws the price the page chose, with labels made on the server", () => {
     const data = buildChartData(
-      [{ label: "Today", points: today }],
+      [{ label: "Today", points: today, priceOf: (p) => p.spotDkkPerKwh + 1 }],
       noon,
-      0.25,
     );
-    expect(data.slots[0].price).toBeCloseTo(today[0].spotDkkPerKwh * 1.25);
+    expect(data.slots[0].price).toBeCloseTo(today[0].spotDkkPerKwh + 1);
     expect(data.slots[48].timeLabel).toBe("Tue, 29 Dec · 12.00–12.15");
   });
 
   test("the clock-change day has 92 slots and its ticks follow local time", () => {
     const data = buildChartData(
-      [{ label: "Today", points: mockSpotPrices("DK1", "2026-03-29") }],
+      [
+        {
+          label: "Today",
+          points: mockSpotPrices("DK1", "2026-03-29"),
+          priceOf: spot,
+        },
+      ],
       new Date("2026-03-29T10:00:00Z"),
-      0,
     );
     expect(data.slots).toHaveLength(92);
     // 02.00 never happens that day, so the 03 tick still appears on time.
@@ -106,7 +113,10 @@ describe("buildChartData", () => {
   });
 
   test("the axis covers all prices", () => {
-    const data = buildChartData([{ label: "Today", points: today }], noon, 0);
+    const data = buildChartData(
+      [{ label: "Today", points: today, priceOf: spot }],
+      noon,
+    );
     for (const s of data.slots) {
       expect(s.price).toBeGreaterThanOrEqual(data.yMin);
       expect(s.price).toBeLessThanOrEqual(data.yMax);

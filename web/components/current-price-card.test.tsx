@@ -6,6 +6,7 @@ import { CurrentPriceCard } from "./current-price-card";
 // comparing, so we write a normal space. (money.test.ts checks the real one.)
 
 const base = {
+  title: "Total price right now",
   zone: "DK2" as const,
   price: 1.25,
   includeVat: true,
@@ -33,4 +34,24 @@ test("says excl. VAT and hides 'next' when there is no next slot", () => {
     "text-price-expensive",
   );
   expect(screen.queryByText(/Next 15 minutes/)).toBeNull();
+});
+
+test("lists the breakdown with the total last", () => {
+  render(
+    <CurrentPriceCard
+      {...base}
+      breakdown={[
+        { label: "Spot price", value: 0.7 },
+        { label: "Grid tariff (Radius Elnet)", value: 0.41 },
+        { label: "Total", value: 1.11 },
+      ]}
+    />,
+  );
+
+  const terms = screen.getAllByRole("term").map((t) => t.textContent);
+  expect(terms).toEqual(["Spot price", "Grid tariff (Radius Elnet)", "Total"]);
+  expect(screen.getByText("Total").parentElement?.className).toContain(
+    "font-semibold",
+  );
+  expect(screen.getByText("1,11 kr./kWh")).toBeDefined();
 });
