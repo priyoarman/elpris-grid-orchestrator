@@ -4,15 +4,24 @@ import {
   type BreakdownRow,
 } from "@/components/current-price-card";
 import { PageHeader } from "@/components/page-header";
-import { PriceChart } from "@/components/price-chart";
+import { PriceChart, type ChartHighlight } from "@/components/price-chart";
 import { PriceModeToggle } from "@/components/price-mode-toggle";
+import {
+  PriceWindowsCard,
+  type WindowItem,
+} from "@/components/price-windows-card";
 import { getApi } from "@/lib/api";
 import { buildChartData } from "@/lib/chart";
 import type { PricePoint, Tariff, Taxes } from "@/lib/domain";
 import { findSlotIndex, priceLevel, slotEnd, withVat } from "@/lib/prices";
 import { getSettings } from "@/lib/settings-server";
-import { addDays, toDateKey } from "@/lib/time";
+import { formatKrPerKwh } from "@/lib/money";
+import { addDays, formatDate, formatTime, toDateKey } from "@/lib/time";
 import { parsePriceMode, priceBreakdown } from "@/lib/total-price";
+import { findWindows, type PriceWindow } from "@/lib/windows";
+
+/** Window lengths to look for, shortest first. The last one is shaded on the chart. */
+const WINDOW_HOURS = [1, 3];
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -64,6 +73,7 @@ export default async function DashboardPage({ searchParams }: Props) {
         : withVat(p.spotDkkPerKwh, vatRate);
   }
   const priceToday = pricer(tariffToday, taxesToday);
+  const priceTomorrow = pricer(tariffTomorrow, taxesTomorrow);
 
   const index = findSlotIndex(prices, now);
   const current = prices[index];
@@ -88,13 +98,60 @@ export default async function DashboardPage({ searchParams }: Props) {
     ];
   }
 
+  // Best and worst windows from the current slot until the data runs out.
+  const upcoming =
+    index < 0
+      ? []
+      : [
+          ...prices
+            .slice(index)
+            .map((p) => ({ start: p.start, price: priceToday(p) })),
+          ...tomorrowPrices.map((p) => ({
+            start: p.start,
+            price: priceTomorrow(p),
+          })),
+        ];
+  const windows = WINDOW_HOURS.map((hours) => ({
+    hours,
+    found: findWindows(upcoming, hours * 4),
+  }));
+  const asItem = (hours: number, w: PriceWindow): WindowItem => ({
+    duration: hours === 1 ? "1 hour" : `${hours} hours`,
+    time: `${formatDate(w.start)} · ${formatTime(w.start)}–${formatTime(w.end)}`,
+    price: formatKrPerKwh(w.average),
+  });
+  // Only the lengths we found a window for (narrowed so `found` is not null).
+  const shown = windows.flatMap((w) =>
+    w.found ? [{ ...w, found: w.found }] : [],
+  );
+
+  // Shade the longest windows on the chart. `index` turns a position in
+  // `upcoming` into a position on the chart (today starts at 0).
+  const highlights: ChartHighlight[] = [];
+  const longest = windows.at(-1);
+  if (index >= 0 && longest?.found) {
+    const { cheapest, priciest } = longest.found;
+    const parts = [
+      [cheapest, "cheap", "Cheapest"],
+      [priciest, "expensive", "Most expensive"],
+    ] as const;
+    for (const [w, kind, label] of parts) {
+      highlights.push({
+        from: index + w.index,
+        to: index + w.index + longest.hours * 4,
+        kind,
+        label: `${label} ${longest.hours} hours`,
+      });
+    }
+  }
+
   const chart = buildChartData(
     [
       { label: "Today", points: prices, priceOf: priceToday },
       {
         label: "Tomorrow",
         points: tomorrowPrices,
-        priceOf: pricer(tariffTomorrow, taxesTomorrow),
+        priceOf: priceTomorrow,
       },
     ],
     now,
@@ -135,9 +192,18 @@ export default async function DashboardPage({ searchParams }: Props) {
         <p className="text-muted">No price for right now yet.</p>
       )}
 
+      {shown.length > 0 && (
+        <PriceWindowsCard
+          cheapest={shown.map((w) => asItem(w.hours, w.found.cheapest))}
+          priciest={shown.map((w) => asItem(w.hours, w.found.priciest))}
+          note={`Average ${name.toLowerCase()}, ${vatText}`}
+        />
+      )}
+
       {chart.slots.length > 0 && (
         <PriceChart
           data={chart}
+          highlights={highlights}
           title={
             tomorrowPrices.length > 0
               ? `${name}, today and tomorrow`

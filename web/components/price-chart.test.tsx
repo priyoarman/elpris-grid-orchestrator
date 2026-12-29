@@ -63,3 +63,29 @@ test("shows 'Now' and the y axis labels", () => {
     expect(screen.getByText(t.label)).toBeDefined();
   }
 });
+
+test("shaded windows get a legend, so colour is not the only clue", () => {
+  const { container } = render(
+    <PriceChart
+      data={data}
+      title="Spot price"
+      unit="kr./kWh"
+      highlights={[
+        { from: 8, to: 20, kind: "cheap", label: "Cheapest 3 hours" },
+        {
+          from: 68,
+          to: 80,
+          kind: "expensive",
+          label: "Most expensive 3 hours",
+        },
+      ]}
+    />,
+  );
+
+  expect(screen.getByText("Cheapest 3 hours")).toBeDefined();
+  expect(screen.getByText("Most expensive 3 hours")).toBeDefined();
+  const bands = container.querySelectorAll("rect");
+  expect(bands).toHaveLength(2);
+  expect(bands[0].getAttribute("x")).toBe("8");
+  expect(bands[0].getAttribute("width")).toBe("12");
+});

@@ -3,8 +3,26 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ChartData } from "@/lib/chart";
 
+/** A stretch of the chart to shade, in slot positions (from inclusive, to exclusive). */
+export type ChartHighlight = {
+  from: number;
+  to: number;
+  kind: "cheap" | "expensive";
+  label: string;
+};
+
+const HIGHLIGHT_FILL = {
+  cheap: "fill-price-cheap",
+  expensive: "fill-price-expensive",
+} as const;
+const HIGHLIGHT_SWATCH = {
+  cheap: "bg-price-cheap",
+  expensive: "bg-price-expensive",
+} as const;
+
 type Props = {
   data: ChartData;
+  highlights?: ChartHighlight[];
   title: string;
   /** e.g. "kr./kWh, incl. VAT" */
   unit: string;
@@ -15,7 +33,7 @@ type Props = {
  * the slot and steps at its edge. Shapes are drawn in an SVG that stretches to
  * the card's width; text and dots are HTML on top, so they never stretch.
  */
-export function PriceChart({ data, title, unit }: Props) {
+export function PriceChart({ data, title, unit, highlights = [] }: Props) {
   const { slots, yMin, yMax } = data;
   const [active, setActive] = useState<number | null>(null);
   const n = slots.length;
@@ -111,6 +129,18 @@ export function PriceChart({ data, title, unit }: Props) {
               className="absolute inset-0 h-full w-full overflow-visible"
               aria-hidden="true"
             >
+              {/* Shaded windows, under everything else */}
+              {highlights.map((h) => (
+                <rect
+                  key={h.label}
+                  x={h.from}
+                  width={h.to - h.from}
+                  y={0}
+                  height={100}
+                  className={HIGHLIGHT_FILL[h.kind]}
+                  fillOpacity={0.12}
+                />
+              ))}
               {/* Gridlines: solid hairlines; zero is a little stronger */}
               {data.yTicks.map((t) => (
                 <line
@@ -241,6 +271,21 @@ export function PriceChart({ data, title, unit }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Legend for the shading, so colour is never the only clue. */}
+      {highlights.length > 0 && (
+        <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+          {highlights.map((h) => (
+            <li key={h.label} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={`h-3 w-4 rounded-sm opacity-40 ${HIGHLIGHT_SWATCH[h.kind]}`}
+              />
+              {h.label}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Screen readers hear the slot the crosshair is on. */}
       <p className="sr-only" aria-live="polite">
