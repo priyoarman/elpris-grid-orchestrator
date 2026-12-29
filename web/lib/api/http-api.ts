@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  deviceSchema,
   gridCompanySchema,
   pricePointSchema,
   tariffSchema,
@@ -32,26 +33,51 @@ export function createHttpApi({
   baseUrl,
   fetch = globalThis.fetch,
 }: Options): Api {
-  /** GET a path and check the JSON with a schema. 404 becomes undefined. */
-  async function get<T extends z.ZodType>(
-    schema: T,
+  /** Sends a request. 404 becomes undefined; other errors throw an ApiError. */
+  async function send(
+    method: "GET" | "POST" | "PUT" | "DELETE",
     path: string,
-    params: Record<string, string> = {},
-  ): Promise<z.infer<T> | undefined> {
+    {
+      params = {},
+      body,
+    }: { params?: Record<string, string>; body?: unknown } = {},
+  ): Promise<Response | undefined> {
     const url = new URL(path, baseUrl);
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.set(key, value);
     }
 
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+
     const response = await fetch(url, {
-      headers: { Accept: "application/json" },
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (response.status === 404) return undefined;
     if (!response.ok) throw new ApiError(response.status, url.toString());
-
-    // parse() throws if the server sends something we don't expect.
-    return schema.parse(await response.json());
+    return response;
   }
+
+  /** Reads the JSON answer and checks it. parse() throws on unexpected data. */
+  async function read<T extends z.ZodType>(
+    schema: T,
+    response: Response | undefined,
+  ): Promise<z.infer<T> | undefined> {
+    return response && schema.parse(await response.json());
+  }
+
+  /** GET and check the answer. */
+  async function get<T extends z.ZodType>(
+    schema: T,
+    path: string,
+    params: Record<string, string> = {},
+  ): Promise<z.infer<T> | undefined> {
+    return read(schema, await send("GET", path, { params }));
+  }
+
+  const devicePath = (id: string) => `/devices/${encodeURIComponent(id)}`;
 
   return {
     async getSpotPrices(zone, date) {
@@ -70,6 +96,28 @@ export function createHttpApi({
 
     getTaxes(date) {
       return get(taxesSchema, "/taxes", { date });
+    },
+
+    async getDevices() {
+      return (await get(z.array(deviceSchema), "/devices")) ?? [];
+    },
+
+    async createDevice(input) {
+      const response = await send("POST", "/devices", { body: input });
+      const created = await read(deviceSchema, response);
+      if (!created) throw new ApiError(404, "/devices");
+      return created;
+    },
+
+    async updateDevice(device) {
+      const response = await send("PUT", devicePath(device.id), {
+        body: device,
+      });
+      return read(deviceSchema, response);
+    },
+
+    async deleteDevice(id) {
+      return (await send("DELETE", devicePath(id))) !== undefined;
     },
   };
 }

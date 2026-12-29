@@ -44,3 +44,44 @@ describe("createHttpApi", () => {
     await expect(api.getSpotPrices("DK1", "2026-12-27")).rejects.toThrow();
   });
 });
+
+describe("devices", () => {
+  const car = {
+    name: "Car",
+    kind: "ev" as const,
+    powerKw: 11,
+    runMinutes: 180,
+    window: { from: "22:00", until: "07:00" },
+  };
+
+  test("create sends the device as JSON and returns the saved one", async () => {
+    const fetch = fakeFetch(201, { ...car, id: "abc" });
+    const api = createHttpApi({ baseUrl: BASE, fetch });
+
+    const created = await api.createDevice(car);
+
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url)).toBe(`${BASE}/devices`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual(car);
+    expect(created.id).toBe("abc");
+  });
+
+  test("update and delete use the device's own address", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(
+      async () => new Response(null, { status: 204 }),
+    );
+    const api = createHttpApi({ baseUrl: BASE, fetch });
+
+    expect(await api.deleteDevice("a b")).toBe(true);
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url)).toBe(`${BASE}/devices/a%20b`);
+    expect(init?.method).toBe("DELETE");
+  });
+
+  test("404 means the device doesn't exist", async () => {
+    const api = createHttpApi({ baseUrl: BASE, fetch: fakeFetch(404, {}) });
+    expect(await api.updateDevice({ ...car, id: "x" })).toBeUndefined();
+    expect(await api.deleteDevice("x")).toBe(false);
+  });
+});

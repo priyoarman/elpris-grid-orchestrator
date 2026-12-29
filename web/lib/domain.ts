@@ -82,21 +82,67 @@ export type Taxes = z.infer<typeof taxesSchema>;
 export const deviceKindSchema = z.enum(["ev", "heat_pump", "battery", "other"]);
 export type DeviceKind = z.infer<typeof deviceKindSchema>;
 
-/** Something that uses power and can be moved to cheaper times. */
-export const deviceSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1).max(50),
+export const DEVICE_KIND_LABELS: Record<DeviceKind, string> = {
+  ev: "Electric car",
+  heat_pump: "Heat pump",
+  battery: "Home battery",
+  other: "Other",
+};
+
+/**
+ * Minutes from "from" to "until", going past midnight if needed:
+ * 22:00–07:00 is 540. The same time twice means all day (1440).
+ */
+export function windowMinutes(from: string, until: string): number {
+  const toMinutes = (t: string) =>
+    Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const length = (toMinutes(until) - toMinutes(from) + 1440) % 1440;
+  return length === 0 ? 1440 : length;
+}
+
+// The fields, without the rule that compares them. (Zod can't .omit() or
+// .extend() a schema that already has a rule, so the rule is added below.)
+const deviceFields = z.object({
+  name: z.string().trim().min(1, "Give it a name").max(50),
   kind: deviceKindSchema,
-  powerKw: z.number().positive().max(50),
+  powerKw: z
+    .number("Enter the power in kW")
+    .positive("Must be more than 0")
+    .max(50, "50 kW at most"),
   /** How long it needs to run, in whole 15-minute slots. */
   runMinutes: z
-    .number()
+    .number("Enter how long it runs")
     .int()
-    .positive()
+    .positive("Must be more than 0")
     .multipleOf(15, "Must be a multiple of 15 minutes"),
   /** It may run between these Copenhagen times; "until" can be the next morning. */
   window: z.object({ from: clockTime, until: clockTime }),
 });
+
+/** The run has to fit inside the allowed window. */
+function runFitsWindow(
+  device: z.infer<typeof deviceFields>,
+  ctx: z.RefinementCtx,
+) {
+  if (
+    device.runMinutes > windowMinutes(device.window.from, device.window.until)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "The run time is longer than the allowed window",
+      path: ["runMinutes"],
+    });
+  }
+}
+
+/** A device as typed into the form, before it has an id. */
+export const newDeviceSchema = deviceFields.superRefine(runFitsWindow);
+export type NewDevice = z.infer<typeof newDeviceSchema>;
+
+/** Something that uses power and can be moved to cheaper times. */
+export const deviceSchema = deviceFields
+  .extend({ id: z.string().min(1) })
+  .superRefine(runFitsWindow);
 export type Device = z.infer<typeof deviceSchema>;
 
 // ---------- Schedule ----------

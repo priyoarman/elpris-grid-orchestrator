@@ -1,5 +1,7 @@
 import type {
+  Device,
   GridCompany,
+  NewDevice,
   PricePoint,
   Tariff,
   Taxes,
@@ -19,4 +21,11 @@ export interface Api {
   getTariff(gridCompanyId: string, date: DateKey): Promise<Tariff | undefined>;
   /** The taxes in effect on a day, or undefined if there are none. */
   getTaxes(date: DateKey): Promise<Taxes | undefined>;
+
+  getDevices(): Promise<Device[]>;
+  createDevice(input: NewDevice): Promise<Device>;
+  /** undefined if there is no device with that id. */
+  updateDevice(device: Device): Promise<Device | undefined>;
+  /** false if there was no device with that id. */
+  deleteDevice(id: string): Promise<boolean>;
 }

@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
   deviceSchema,
+  newDeviceSchema,
   pricePointSchema,
   scheduledRunSchema,
   tariffSchema,
   taxesSchema,
+  windowMinutes,
 } from "./domain";
 
 describe("pricePointSchema", () => {
@@ -136,5 +138,39 @@ describe("scheduledRunSchema", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["end"]);
+  });
+});
+
+describe("windowMinutes", () => {
+  test("same day, overnight and all day", () => {
+    expect(windowMinutes("08:00", "16:00")).toBe(480);
+    expect(windowMinutes("22:00", "07:00")).toBe(540);
+    expect(windowMinutes("00:00", "00:00")).toBe(1440);
+  });
+});
+
+describe("newDeviceSchema", () => {
+  const car = {
+    name: "Car",
+    kind: "ev",
+    powerKw: 11,
+    runMinutes: 180,
+    window: { from: "22:00", until: "07:00" },
+  };
+
+  test("accepts a device without an id", () => {
+    expect(newDeviceSchema.safeParse(car).success).toBe(true);
+  });
+
+  test("the run must fit in the window", () => {
+    const result = newDeviceSchema.safeParse({
+      ...car,
+      window: { from: "01:00", until: "03:00" },
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      path: ["runMinutes"],
+      message: "The run time is longer than the allowed window",
+    });
   });
 });

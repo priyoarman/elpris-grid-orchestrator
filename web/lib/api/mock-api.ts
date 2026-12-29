@@ -8,7 +8,9 @@ import {
 import { mockSpotPrices } from "@/lib/mock/spot-prices";
 import { MOCK_GRID_COMPANIES, mockTariff, mockTaxes } from "@/lib/mock/tariffs";
 import { addDays, minutesSinceMidnight, toDateKey } from "@/lib/time";
+import { join } from "node:path";
 import type { Api } from "./api";
+import { createDeviceFileStore } from "./device-file-store";
 
 /** Tomorrow's day-ahead prices are published around 13.00 Copenhagen time. */
 const PUBLISH_MINUTES = 13 * 60;
@@ -24,7 +26,18 @@ function asIfFromServer<T extends z.ZodType>(
   return schema.parse(JSON.parse(JSON.stringify(data)));
 }
 
-export function createMockApi({ now = () => new Date() } = {}): Api {
+type MockOptions = {
+  now?: () => Date;
+  /** Where mock devices are saved. Default: web/.data/devices.json */
+  deviceFile?: string;
+};
+
+export function createMockApi({
+  now = () => new Date(),
+  deviceFile = join(process.cwd(), ".data", "devices.json"),
+}: MockOptions = {}): Api {
+  const devices = createDeviceFileStore(deviceFile);
+
   function isPublished(date: string): boolean {
     const today = toDateKey(now());
     const tomorrow = addDays(today, 1);
@@ -56,5 +69,10 @@ export function createMockApi({ now = () => new Date() } = {}): Api {
       const taxes = mockTaxes(date);
       return taxes && asIfFromServer(taxesSchema, taxes);
     },
+
+    getDevices: () => devices.list(),
+    createDevice: (input) => devices.create(input),
+    updateDevice: (device) => devices.update(device),
+    deleteDevice: (id) => devices.remove(id),
   };
 }
