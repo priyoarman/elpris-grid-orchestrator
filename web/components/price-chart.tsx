@@ -20,9 +20,20 @@ const HIGHLIGHT_SWATCH = {
   expensive: "bg-price-expensive",
 } as const;
 
+/** A named row under the chart with a bar from `from` to `to` (slot positions). */
+export type ChartLane = {
+  label: string;
+  from: number;
+  to: number;
+  /** Read out to screen readers, e.g. "Runs 01.15–04.15". */
+  detail: string;
+};
+
 type Props = {
   data: ChartData;
   highlights?: ChartHighlight[];
+  /** One row per device under the chart, with a bar where it runs. */
+  lanes?: ChartLane[];
   title: string;
   /** e.g. "kr./kWh, incl. VAT" */
   unit: string;
@@ -33,7 +44,13 @@ type Props = {
  * the slot and steps at its edge. Shapes are drawn in an SVG that stretches to
  * the card's width; text and dots are HTML on top, so they never stretch.
  */
-export function PriceChart({ data, title, unit, highlights = [] }: Props) {
+export function PriceChart({
+  data,
+  title,
+  unit,
+  highlights = [],
+  lanes = [],
+}: Props) {
   const { slots, yMin, yMax } = data;
   const [active, setActive] = useState<number | null>(null);
   const n = slots.length;
@@ -269,6 +286,30 @@ export function PriceChart({ data, title, unit, highlights = [] }: Props) {
               </span>
             ))}
           </div>
+
+          {/* Device lanes: same x positions as the chart above */}
+          {lanes.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-2">
+              {lanes.map((lane) => (
+                <li key={lane.label} className="flex flex-col gap-1">
+                  <span className="text-xs font-medium">
+                    {lane.label}
+                    <span className="sr-only">: {lane.detail}</span>
+                  </span>
+                  <div className="relative h-2 rounded-full bg-border">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 rounded-full bg-chart-line"
+                      style={{
+                        left: pct(lane.from),
+                        width: pct(lane.to - lane.from),
+                      }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 

@@ -89,3 +89,21 @@ test("shaded windows get a legend, so colour is not the only clue", () => {
   expect(bands[0].getAttribute("x")).toBe("8");
   expect(bands[0].getAttribute("width")).toBe("12");
 });
+
+test("device lanes line up with the chart's time axis", () => {
+  const { container } = render(
+    <PriceChart
+      data={data}
+      title="Spot price"
+      unit="kr./kWh"
+      lanes={[{ label: "Car", from: 24, to: 36, detail: "Runs 06.00–09.00" }]}
+    />,
+  );
+
+  expect(screen.getByText("Car")).toBeDefined();
+  expect(screen.getByText(": Runs 06.00–09.00")).toBeDefined(); // for screen readers
+  // 96 slots: slot 24 is 25 % along, 12 slots wide is 12.5 %.
+  const bar = container.querySelector<HTMLElement>("li .bg-chart-line");
+  expect(bar?.style.left).toBe("25%");
+  expect(bar?.style.width).toBe("12.5%");
+});
