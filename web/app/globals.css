@@ -22,6 +22,9 @@
   /* Chart line: checked with the dataviz validator against --surface */
   --chart-line: oklch(50% 0.134 242.749);
 
+  /* Loading skeleton "bones": visible on --surface */
+  --skeleton: oklch(89% 0.004 286.32);
+
   /* Price levels: used for cards, chart bars and badges */
   --price-cheap: oklch(50.8% 0.118 165.612);
   --price-normal: oklch(55.5% 0.163 48.998);
@@ -45,6 +48,8 @@
     /* Darker than --accent: the lighter blue fails the chart lightness band */
     --chart-line: oklch(68.5% 0.169 237.323);
 
+    --skeleton: oklch(35% 0.006 286.033);
+
     --price-cheap: oklch(76.5% 0.177 163.223);
     --price-normal: oklch(82.8% 0.189 84.429);
     --price-expensive: oklch(70.4% 0.191 22.216);
@@ -61,6 +66,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-chart-line: var(--chart-line);
+  --color-skeleton: var(--skeleton);
   --color-price-cheap: var(--price-cheap);
   --color-price-normal: var(--price-normal);
   --color-price-expensive: var(--price-expensive);
@@ -71,6 +77,18 @@
 
 /* Spacing and sizes. Spacing itself uses Tailwind's 4px scale (p-4 = 16px). */
 @theme {
+  /* animate-skeleton: a stronger pulse than Tailwind's animate-pulse (to 40 %, not 50 %) */
+  --animate-skeleton: skeleton 1.6s ease-in-out infinite;
+  @keyframes skeleton {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
   --container-page: 64rem; /* max-w-page: width of the main content */
   --radius-card: 0.75rem; /* rounded-card: corners of cards and panels */
 }
