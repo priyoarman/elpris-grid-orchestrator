@@ -161,10 +161,20 @@ export const scheduledRunSchema = z
   });
 export type ScheduledRun = z.infer<typeof scheduledRunSchema>;
 
-/** The plan for one Copenhagen day. */
+/** Why a device has no run in the plan. */
+export const unplannedReasonSchema = z.enum([
+  "waiting-for-prices", // its window needs prices that aren't published yet
+  "does-not-fit", // no stretch in its window is long enough
+]);
+export type UnplannedReason = z.infer<typeof unplannedReasonSchema>;
+
+/** The plan for the windows that start on one Copenhagen day. */
 export const scheduleSchema = z.object({
   date: dateKey,
   zone: zoneSchema,
   runs: z.array(scheduledRunSchema),
+  unplanned: z.array(
+    z.object({ deviceId: z.string().min(1), reason: unplannedReasonSchema }),
+  ),
 });
 export type Schedule = z.infer<typeof scheduleSchema>;

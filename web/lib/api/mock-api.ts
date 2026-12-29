@@ -2,12 +2,15 @@ import { z } from "zod";
 import {
   gridCompanySchema,
   pricePointSchema,
+  scheduleSchema,
   tariffSchema,
   taxesSchema,
 } from "@/lib/domain";
 import { mockSpotPrices } from "@/lib/mock/spot-prices";
 import { MOCK_GRID_COMPANIES, mockTariff, mockTaxes } from "@/lib/mock/tariffs";
+import { planDay } from "@/lib/scheduler";
 import { addDays, minutesSinceMidnight, toDateKey } from "@/lib/time";
+import { pricerFor } from "@/lib/total-price";
 import { join } from "node:path";
 import type { Api } from "./api";
 import { createDeviceFileStore } from "./device-file-store";
@@ -47,7 +50,7 @@ export function createMockApi({
     return false;
   }
 
-  return {
+  const api: Api = {
     async getSpotPrices(zone, date) {
       if (!isPublished(date)) return [];
       return asIfFromServer(
@@ -74,5 +77,31 @@ export function createMockApi({
     createDevice: (input) => devices.create(input),
     updateDevice: (device) => devices.update(device),
     deleteDevice: (id) => devices.remove(id),
+
+    async getSchedule(zone, gridCompanyId, date) {
+      const next = addDays(date, 1);
+      const [devices, today, tomorrow] = await Promise.all([
+        api.getDevices(),
+        api.getSpotPrices(zone, date),
+        api.getSpotPrices(zone, next),
+      ]);
+      // What you actually pay: total price incl. VAT, each day at its own rates.
+      const priced = (points: typeof today, day: string) => {
+        const price = pricerFor(
+          "total",
+          true,
+          mockTariff(gridCompanyId, day),
+          mockTaxes(day),
+        );
+        return points.map((p) => ({ start: p.start, price: price(p) }));
+      };
+      const plan = planDay(
+        devices,
+        [...priced(today, date), ...priced(tomorrow, next)],
+        date,
+      );
+      return asIfFromServer(scheduleSchema, { date, zone, ...plan });
+    },
   };
+  return api;
 }

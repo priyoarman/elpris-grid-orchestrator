@@ -3,6 +3,7 @@ import {
   deviceSchema,
   gridCompanySchema,
   pricePointSchema,
+  scheduleSchema,
   tariffSchema,
   taxesSchema,
 } from "@/lib/domain";
@@ -118,6 +119,15 @@ export function createHttpApi({
 
     async deleteDevice(id) {
       return (await send("DELETE", devicePath(id))) !== undefined;
+    },
+
+    async getSchedule(zone, gridCompanyId, date) {
+      const schedule = await get(scheduleSchema, "/schedule", {
+        zone,
+        gridCompanyId,
+        date,
+      });
+      return schedule ?? { date, zone, runs: [], unplanned: [] };
     },
   };
 }

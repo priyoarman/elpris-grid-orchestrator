@@ -2,6 +2,7 @@ import type {
   Device,
   GridCompany,
   NewDevice,
+  Schedule,
   PricePoint,
   Tariff,
   Taxes,
@@ -28,4 +29,14 @@ export interface Api {
   updateDevice(device: Device): Promise<Device | undefined>;
   /** false if there was no device with that id. */
   deleteDevice(id: string): Promise<boolean>;
+
+  /**
+   * When each device should run, for the windows starting on `date`,
+   * priced at the total price incl. VAT for this grid company.
+   */
+  getSchedule(
+    zone: Zone,
+    gridCompanyId: string,
+    date: DateKey,
+  ): Promise<Schedule>;
 }

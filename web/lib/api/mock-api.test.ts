@@ -78,3 +78,43 @@ describe("devices", () => {
     await rm(dir, { recursive: true, force: true });
   });
 });
+
+describe("getSchedule", () => {
+  test("an overnight device waits for tomorrow's prices, then gets a run", async () => {
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "mock-schedule-"));
+    const deviceFile = join(dir, "devices.json");
+    const car = {
+      name: "Car",
+      kind: "ev" as const,
+      powerKw: 11,
+      runMinutes: 180,
+      window: { from: "22:00", until: "07:00" },
+    };
+    await createMockApi({ deviceFile }).createDevice(car);
+
+    // 12.00 Copenhagen: tomorrow not published yet.
+    const morning = createMockApi({
+      deviceFile,
+      now: () => new Date("2026-12-29T11:00:00Z"),
+    });
+    const before = await morning.getSchedule("DK1", "n1", "2026-12-29");
+    expect(before.runs).toEqual([]);
+    expect(before.unplanned[0].reason).toBe("waiting-for-prices");
+
+    // 14.00 Copenhagen: tomorrow is out, so the car gets a 3-hour run.
+    const afternoon = createMockApi({
+      deviceFile,
+      now: () => new Date("2026-12-29T13:00:00Z"),
+    });
+    const after = await afternoon.getSchedule("DK1", "n1", "2026-12-29");
+    expect(after.unplanned).toEqual([]);
+    const run = after.runs[0];
+    expect(run.end.getTime() - run.start.getTime()).toBe(3 * 60 * 60 * 1000);
+    expect(run.estimatedCostDkk).toBeGreaterThan(0);
+
+    await rm(dir, { recursive: true, force: true });
+  });
+});

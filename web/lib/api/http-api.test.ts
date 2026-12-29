@@ -85,3 +85,27 @@ describe("devices", () => {
     expect(await api.deleteDevice("x")).toBe(false);
   });
 });
+
+test("getSchedule asks for zone, grid company and date", async () => {
+  const fetch = fakeFetch(200, {
+    date: "2026-12-29",
+    zone: "DK1",
+    runs: [
+      {
+        deviceId: "car",
+        start: "2026-12-30T01:00:00Z",
+        end: "2026-12-30T04:00:00Z",
+        estimatedCostDkk: 30,
+      },
+    ],
+    unplanned: [],
+  });
+  const api = createHttpApi({ baseUrl: BASE, fetch });
+
+  const schedule = await api.getSchedule("DK1", "n1", "2026-12-29");
+
+  expect(String(fetch.mock.calls[0][0])).toBe(
+    `${BASE}/schedule?zone=DK1&gridCompanyId=n1&date=2026-12-29`,
+  );
+  expect(schedule.runs[0].start).toEqual(new Date("2026-12-30T01:00:00Z"));
+});
