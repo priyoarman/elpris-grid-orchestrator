@@ -68,13 +68,19 @@ export function planDay(
       continue;
     }
 
+    // kWh = kW × hours; cost = kWh × average price
+    const kWh = device.powerKw * (device.runMinutes / 60);
+    // The comparison: start as soon as the window opens (just plugging in).
+    const straightAway = windowSlots.slice(0, device.runMinutes / 15);
+    const straightAwayAverage =
+      straightAway.reduce((sum, s) => sum + s.price, 0) / straightAway.length;
+
     plan.runs.push({
       deviceId: device.id,
       start: best.start,
       end: best.end,
-      // kWh = kW × hours; cost = kWh × average price
-      estimatedCostDkk:
-        best.average * device.powerKw * (device.runMinutes / 60),
+      estimatedCostDkk: best.average * kWh,
+      baselineCostDkk: straightAwayAverage * kWh,
     });
   }
   return plan;

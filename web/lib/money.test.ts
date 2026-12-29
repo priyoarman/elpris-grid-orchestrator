@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { formatDkk, formatKrPerKwh, formatOrePerKwh } from "./money";
+import {
+  formatDkk,
+  formatKrPerKwh,
+  formatOrePerKwh,
+  formatWholeDkk,
+} from "./money";
 
 const NBSP = " ";
 
@@ -26,5 +31,12 @@ describe("formatOrePerKwh", () => {
 
   test("keeps negative spot prices negative", () => {
     expect(formatOrePerKwh(-0.052)).toBe(`-5,2${NBSP}øre/kWh`);
+  });
+});
+
+describe("formatWholeDkk", () => {
+  test("rounds to whole kroner", () => {
+    expect(formatWholeDkk(503.4)).toBe(`503${NBSP}kr.`);
+    expect(formatWholeDkk(1234.6)).toBe(`1.235${NBSP}kr.`);
   });
 });

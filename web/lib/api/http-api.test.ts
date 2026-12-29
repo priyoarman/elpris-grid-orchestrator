@@ -96,6 +96,7 @@ test("getSchedule asks for zone, grid company and date", async () => {
         start: "2026-12-30T01:00:00Z",
         end: "2026-12-30T04:00:00Z",
         estimatedCostDkk: 30,
+        baselineCostDkk: 45,
       },
     ],
     unplanned: [],

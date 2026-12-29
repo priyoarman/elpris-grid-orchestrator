@@ -135,6 +135,7 @@ describe("scheduledRunSchema", () => {
       start: "2026-12-26T02:00:00Z",
       end: "2026-12-26T01:00:00Z",
       estimatedCostDkk: 3.2,
+      baselineCostDkk: 5,
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["end"]);

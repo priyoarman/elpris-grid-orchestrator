@@ -6,11 +6,13 @@ import { getApi } from "@/lib/api";
 import { buildChartData } from "@/lib/chart";
 import type { UnplannedReason } from "@/lib/domain";
 import { formatDkk } from "@/lib/money";
+import { summarizeSavings } from "@/lib/savings";
 import { SLOT_MS } from "@/lib/prices";
 import { getSettings } from "@/lib/settings-server";
 import { addDays, formatDate, formatTime, toDateKey } from "@/lib/time";
 import { pricerFor } from "@/lib/total-price";
 import { runStatus } from "./run-status";
+import { SavingsCard } from "./savings-card";
 
 export const metadata: Metadata = { title: "Schedule" };
 
@@ -83,6 +85,10 @@ export default async function SchedulePage() {
         description="When each device runs, at the cheapest time in its window."
       />
 
+      {schedule.runs.length > 0 && (
+        <SavingsCard summary={summarizeSavings(schedule.runs)} />
+      )}
+
       {devices.length === 0 ? (
         <p className="rounded-card border border-dashed border-border p-6 text-muted">
           No devices to plan yet.{" "}
@@ -113,12 +119,20 @@ export default async function SchedulePage() {
                   </span>
                 </div>
                 {run && (
-                  <span className="text-sm">
-                    about{" "}
-                    <span className="font-medium">
-                      {formatDkk(run.estimatedCostDkk)}
+                  <div className="flex flex-col items-end text-sm">
+                    <span>
+                      about{" "}
+                      <span className="font-medium">
+                        {formatDkk(run.estimatedCostDkk)}
+                      </span>
                     </span>
-                  </span>
+                    {run.baselineCostDkk - run.estimatedCostDkk >= 0.005 && (
+                      <span className="text-muted">
+                        saves{" "}
+                        {formatDkk(run.baselineCostDkk - run.estimatedCostDkk)}
+                      </span>
+                    )}
+                  </div>
                 )}
               </li>
             );

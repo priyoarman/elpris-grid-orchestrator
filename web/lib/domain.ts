@@ -154,6 +154,8 @@ export const scheduledRunSchema = z
     start: slotStart,
     end: slotStart,
     estimatedCostDkk: z.number(),
+    /** What the same run would cost if started as soon as its window opens. */
+    baselineCostDkk: z.number(),
   })
   .refine((run) => run.end > run.start, {
     message: "End must be after start",

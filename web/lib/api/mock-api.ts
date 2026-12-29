@@ -31,13 +31,16 @@ function asIfFromServer<T extends z.ZodType>(
 
 type MockOptions = {
   now?: () => Date;
-  /** Where mock devices are saved. Default: web/.data/devices.json */
+  /** Where mock devices are saved. Default: $MOCK_DATA_DIR/devices.json, else web/.data/devices.json */
   deviceFile?: string;
 };
 
 export function createMockApi({
   now = () => new Date(),
-  deviceFile = join(process.cwd(), ".data", "devices.json"),
+  deviceFile = join(
+    process.env.MOCK_DATA_DIR ?? join(process.cwd(), ".data"),
+    "devices.json",
+  ),
 }: MockOptions = {}): Api {
   const devices = createDeviceFileStore(deviceFile);
 

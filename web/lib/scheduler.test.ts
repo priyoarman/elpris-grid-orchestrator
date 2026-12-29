@@ -117,3 +117,27 @@ describe("planDay", () => {
     expect(run.end.getTime() - run.start.getTime()).toBe(2 * 60 * 60 * 1000);
   });
 });
+
+describe("baseline cost", () => {
+  test("is what the run would cost if started when the window opens", () => {
+    const slots = prices(["2026-12-29", "2026-12-30"], {
+      day: "2026-12-30",
+      from: "02:00",
+      until: "04:00",
+    });
+    const run = planDay([car], slots, "2026-12-29").runs[0];
+    // Starting at 22.00 costs 1 kr. per kWh; the planned 02–04 run 0.20.
+    expect(run.baselineCostDkk).toBeCloseTo(10 * 2 * 1); // 20 kr.
+    expect(run.estimatedCostDkk).toBeCloseTo(10 * 2 * 0.2); // 4 kr.
+  });
+
+  test("equals the planned cost when the start of the window is cheapest", () => {
+    const slots = prices(["2026-12-29", "2026-12-30"], {
+      day: "2026-12-29",
+      from: "22:00",
+      until: "23:59",
+    });
+    const run = planDay([car], slots, "2026-12-29").runs[0];
+    expect(run.baselineCostDkk).toBeCloseTo(run.estimatedCostDkk);
+  });
+});

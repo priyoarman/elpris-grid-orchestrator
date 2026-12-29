@@ -42,3 +42,15 @@ export function formatOrePerKwh(dkkPerKwh: number): string {
 export function formatKroner(dkk: number): string {
   return kroneFormat.format(dkk);
 }
+
+const wholeDkkFormat = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: "DKK",
+  maximumFractionDigits: 0,
+  signDisplay: "negative",
+});
+
+/** Whole kroner, for rough figures, e.g. 503.4 -> "503 kr." */
+export function formatWholeDkk(amount: number): string {
+  return wholeDkkFormat.format(amount);
+}
