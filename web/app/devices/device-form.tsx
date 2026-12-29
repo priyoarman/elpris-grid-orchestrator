@@ -30,7 +30,7 @@ type FieldAttrs = {
 };
 
 const inputClass =
-  "rounded-card border border-border bg-surface px-3 py-2 aria-invalid:border-price-expensive";
+  "min-h-11 rounded-card border border-border bg-surface px-3 py-2 aria-invalid:border-price-expensive";
 
 /** Add or edit a device. Pass `device` to edit. */
 export function DeviceForm({ device }: { device?: Device }) {
@@ -153,13 +153,13 @@ export function DeviceForm({ device }: { device?: Device }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground disabled:opacity-60"
         >
           {pending ? "Saving…" : device ? "Save changes" : "Add device"}
         </button>
         <Link
           href="/devices"
-          className="px-3 py-2 text-muted hover:text-foreground"
+          className="inline-flex min-h-11 items-center px-3 py-2 text-muted hover:text-foreground"
         >
           Cancel
         </Link>

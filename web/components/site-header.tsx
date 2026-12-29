@@ -5,7 +5,10 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex w-full max-w-page flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center self-start text-lg sm:self-auto font-semibold tracking-tight"
+        >
           Elpris
         </Link>
         <MainNav />

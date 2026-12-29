@@ -79,3 +79,12 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/*
+ * One clear focus ring for keyboard users, in the text colour, 2px away from
+ * the element. The default blue ring disappears on our blue buttons.
+ */
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}

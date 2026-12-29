@@ -31,14 +31,14 @@ export function SettingsForm({ settings, companies }: Props) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-medium">Price zone</legend>
         {ZONES.map((z) => (
-          <label key={z} className="flex items-center gap-2">
+          <label key={z} className="flex min-h-11 items-center gap-3">
             <input
               type="radio"
               name="zone"
               value={z}
               checked={zone === z}
               onChange={() => setZone(z)}
-              className="accent-accent"
+              className="size-5 shrink-0 accent-accent"
             />
             <span>
               <span className="font-medium">{z}</span>{" "}
@@ -54,7 +54,7 @@ export function SettingsForm({ settings, companies }: Props) {
           name="gridCompanyId"
           value={selectedId}
           onChange={(e) => setCompanyId(e.target.value)}
-          className="rounded-card border border-border bg-surface px-3 py-2"
+          className="min-h-11 rounded-card border border-border bg-surface px-3 py-2"
         >
           {inZone.map((c) => (
             <option key={c.id} value={c.id}>
@@ -64,12 +64,12 @@ export function SettingsForm({ settings, companies }: Props) {
         </select>
       </label>
 
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 items-center gap-3">
         <input
           type="checkbox"
           name="includeVat"
           defaultChecked={settings.includeVat}
-          className="accent-accent"
+          className="size-5 shrink-0 accent-accent"
         />
         <span>Show prices with 25 % VAT (what you pay)</span>
       </label>
@@ -78,7 +78,7 @@ export function SettingsForm({ settings, companies }: Props) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save"}
         </button>

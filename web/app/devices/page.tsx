@@ -24,7 +24,7 @@ export default async function DevicesPage() {
         />
         <Link
           href="/devices/new"
-          className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
+          className="inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
         >
           Add device
         </Link>
@@ -58,7 +58,7 @@ export default async function DevicesPage() {
               <div className="flex items-center gap-1">
                 <Link
                   href={`/devices/${d.id}`}
-                  className="rounded-sm px-2 py-1 text-sm font-medium hover:bg-background"
+                  className="inline-flex min-h-11 items-center rounded-sm px-3 text-sm font-medium hover:bg-background"
                 >
                   Edit <span className="sr-only">{d.name}</span>
                 </Link>

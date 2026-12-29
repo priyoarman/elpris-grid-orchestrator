@@ -15,7 +15,7 @@ const href = (date: DateKey, keep: Record<string, string>) =>
   `/prices?${new URLSearchParams({ ...keep, date })}`;
 
 const linkClass =
-  "rounded-card border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background";
+  "inline-flex min-h-11 items-center rounded-card border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background";
 
 /**
  * A plain GET form: choosing a date and pressing "Show" loads
@@ -41,11 +41,11 @@ export function DatePicker({ date, previous, next, max, keep }: Props) {
           name="date"
           defaultValue={date}
           max={max}
-          className="rounded-card border border-border bg-surface px-3 py-2 text-sm"
+          className="min-h-11 rounded-card border border-border bg-surface px-3 py-2 text-sm"
         />
         <button
           type="submit"
-          className="rounded-card bg-accent px-3 py-2 text-sm font-medium text-accent-foreground"
+          className="min-h-11 rounded-card bg-accent px-3 py-2 text-sm font-medium text-accent-foreground"
         >
           Show
         </button>

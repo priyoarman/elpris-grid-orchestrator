@@ -17,7 +17,7 @@ export function MainNav() {
 
   return (
     <nav aria-label="Main">
-      <ul className="flex gap-1 overflow-x-auto">
+      <ul className="flex flex-wrap gap-1">
         {links.map(({ href, label }) => {
           const isActive = pathname === href;
           return (
@@ -25,7 +25,7 @@ export function MainNav() {
               <Link
                 href={href}
                 aria-current={isActive ? "page" : undefined}
-                className={`block rounded-card px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 items-center rounded-card px-3 text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
                     ? "bg-accent text-accent-foreground"
                     : "text-muted hover:bg-background hover:text-foreground"

@@ -21,9 +21,9 @@ export function PriceWindowsCard(props: Props) {
   return (
     <section
       aria-labelledby="windows-title"
-      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6"
+      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:p-6"
     >
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h2 id="windows-title" className="font-medium">
           Best and worst times from now
         </h2>

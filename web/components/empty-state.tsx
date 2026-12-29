@@ -16,7 +16,7 @@ export function EmptyState({ title, children, action }: Props) {
       {action && (
         <Link
           href={action.href}
-          className="mt-2 rounded-card bg-accent px-4 py-2 text-sm font-medium text-accent-foreground"
+          className="mt-2 inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 text-sm font-medium text-accent-foreground"
         >
           {action.label}
         </Link>

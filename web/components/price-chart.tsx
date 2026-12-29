@@ -102,9 +102,9 @@ export function PriceChart({
   return (
     <section
       aria-labelledby="price-chart-title"
-      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6"
+      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:p-6"
     >
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h2 id="price-chart-title" className="font-medium">
           {title}
         </h2>
@@ -138,7 +138,7 @@ export function PriceChart({
             }
             onBlur={() => setActive(null)}
             onKeyDown={onKey}
-            className="relative h-56 touch-none rounded-sm outline-offset-4"
+            className="relative h-56 touch-pan-y rounded-sm outline-offset-4"
           >
             <svg
               viewBox={`0 0 ${n} 100`}
@@ -335,7 +335,9 @@ export function PriceChart({
 
       {/* Every value, without hovering. */}
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted">Show as table</summary>
+        <summary className="cursor-pointer py-3 text-muted">
+          Show as table
+        </summary>
         <div className="mt-2 max-h-80 overflow-auto">
           <table className="w-full tabular-nums">
             <thead>

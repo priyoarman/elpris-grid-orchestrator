@@ -24,7 +24,7 @@ export default function GlobalError({ error, unstable_retry }: Props) {
           <button
             type="button"
             onClick={() => unstable_retry()}
-            className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
+            className="inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
           >
             Try again
           </button>

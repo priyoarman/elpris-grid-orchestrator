@@ -20,7 +20,7 @@ export default function PageError({ error, unstable_retry }: Props) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-card border border-border bg-surface p-6"
+      className="flex flex-col items-start gap-3 rounded-card border border-border bg-surface p-4 sm:p-6"
     >
       <h1 className="text-xl font-semibold">Something went wrong</h1>
       <p className="text-muted">
@@ -30,7 +30,7 @@ export default function PageError({ error, unstable_retry }: Props) {
       <button
         type="button"
         onClick={() => unstable_retry()}
-        className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
+        className="inline-flex min-h-11 items-center rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
       >
         Try again
       </button>

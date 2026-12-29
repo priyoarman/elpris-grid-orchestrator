@@ -45,7 +45,7 @@ export function PriceModeToggle({ mode, path = "/", keep = {} }: Props) {
             href={toggleHref(option.mode, path, keep)}
             scroll={false}
             aria-current={selected ? "true" : undefined}
-            className={`rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-sm px-3 text-sm font-medium transition-colors ${
               selected
                 ? "bg-accent text-accent-foreground"
                 : "text-muted hover:text-foreground"

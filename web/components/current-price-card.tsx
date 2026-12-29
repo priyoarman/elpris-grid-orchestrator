@@ -34,9 +34,9 @@ export function CurrentPriceCard(props: Props) {
   return (
     <section
       aria-labelledby="current-price-title"
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-6"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:p-6"
     >
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h2 id="current-price-title" className="font-medium">
           {title}
         </h2>

@@ -8,7 +8,7 @@ export function SavingsCard({ summary }: { summary: SavingsSummary }) {
   return (
     <section
       aria-labelledby="savings-title"
-      className="flex flex-col gap-2 rounded-card border border-border bg-surface p-6"
+      className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 sm:p-6"
     >
       <h2 id="savings-title" className="font-medium">
         Estimated savings

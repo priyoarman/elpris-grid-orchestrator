@@ -14,7 +14,7 @@ export function DeleteButton({ id, name }: { id: string; name: string }) {
       <input type="hidden" name="id" value={id} />
       <button
         type="submit"
-        className="rounded-sm px-2 py-1 text-sm text-muted hover:text-price-expensive"
+        className="inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-muted hover:text-price-expensive"
       >
         Delete <span className="sr-only">{name}</span>
       </button>
