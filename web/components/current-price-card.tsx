@@ -39,7 +39,7 @@ export function CurrentPriceCard(props: Props) {
         </span>
       </div>
 
-      <p className="text-4xl font-semibold tracking-tight tabular-nums">
+      <p className="text-4xl font-semibold tracking-tight">
         {formatKrPerKwh(price)}
       </p>
 

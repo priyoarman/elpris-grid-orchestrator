@@ -1,10 +1,12 @@
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CurrentPriceCard } from "@/components/current-price-card";
+import { PriceChart } from "@/components/price-chart";
 import { PageHeader } from "@/components/page-header";
 import { getApi } from "@/lib/api";
+import { buildChartData } from "@/lib/chart";
 import { findSlotIndex, priceLevel, slotEnd, withVat } from "@/lib/prices";
 import { getSettings } from "@/lib/settings-server";
-import { toDateKey } from "@/lib/time";
+import { addDays, toDateKey } from "@/lib/time";
 
 export default async function DashboardPage() {
   const settings = await getSettings();
@@ -12,8 +14,9 @@ export default async function DashboardPage() {
   const today = toDateKey(now);
 
   const api = getApi();
-  const [prices, taxes] = await Promise.all([
+  const [prices, tomorrowPrices, taxes] = await Promise.all([
     api.getSpotPrices(settings.zone, today),
+    api.getSpotPrices(settings.zone, addDays(today, 1)),
     api.getTaxes(today),
   ]);
 
@@ -21,6 +24,16 @@ export default async function DashboardPage() {
   const index = findSlotIndex(prices, now);
   const current = prices[index];
   const next = prices[index + 1];
+
+  const chart = buildChartData(
+    [
+      { label: "Today", points: prices },
+      { label: "Tomorrow", points: tomorrowPrices },
+    ],
+    now,
+    vatRate,
+  );
+  const vatText = settings.includeVat ? "incl. VAT" : "excl. VAT";
 
   return (
     <section className="flex flex-col gap-6">
@@ -46,6 +59,23 @@ export default async function DashboardPage() {
       ) : (
         // Proper loading, empty and error states come in step 23.
         <p className="text-muted">No price for right now yet.</p>
+      )}
+
+      {chart.slots.length > 0 && (
+        <PriceChart
+          data={chart}
+          title={
+            tomorrowPrices.length > 0
+              ? "Spot price, today and tomorrow"
+              : "Spot price today"
+          }
+          unit={`kr./kWh, ${vatText}`}
+        />
+      )}
+      {tomorrowPrices.length === 0 && (
+        <p className="text-sm text-muted">
+          Tomorrow&apos;s prices are published around 13.00.
+        </p>
       )}
     </section>
   );

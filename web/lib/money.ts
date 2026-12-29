@@ -37,3 +37,8 @@ export function formatKrPerKwh(dkkPerKwh: number): string {
 export function formatOrePerKwh(dkkPerKwh: number): string {
   return `${oreFormat.format(dkkPerKwh * 100)}${NBSP}øre/kWh`;
 }
+
+/** A plain kroner number for chart axes, e.g. 1.5 -> "1,50" */
+export function formatKroner(dkk: number): string {
+  return kroneFormat.format(dkk);
+}

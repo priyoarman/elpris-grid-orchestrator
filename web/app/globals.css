@@ -19,6 +19,9 @@
   --accent: oklch(50% 0.134 242.749);
   --accent-foreground: oklch(100% 0 0);
 
+  /* Chart line: checked with the dataviz validator against --surface */
+  --chart-line: oklch(50% 0.134 242.749);
+
   /* Price levels: used for cards, chart bars and badges */
   --price-cheap: oklch(50.8% 0.118 165.612);
   --price-normal: oklch(55.5% 0.163 48.998);
@@ -39,6 +42,9 @@
     --accent: oklch(74.6% 0.16 232.661);
     --accent-foreground: oklch(14.1% 0.005 285.823);
 
+    /* Darker than --accent: the lighter blue fails the chart lightness band */
+    --chart-line: oklch(68.5% 0.169 237.323);
+
     --price-cheap: oklch(76.5% 0.177 163.223);
     --price-normal: oklch(82.8% 0.189 84.429);
     --price-expensive: oklch(70.4% 0.191 22.216);
@@ -54,6 +60,7 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-chart-line: var(--chart-line);
   --color-price-cheap: var(--price-cheap);
   --color-price-normal: var(--price-normal);
   --color-price-expensive: var(--price-expensive);
