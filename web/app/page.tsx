@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/auto-refresh";
+import { EmptyState } from "@/components/empty-state";
 import {
   CurrentPriceCard,
   type BreakdownRow,
@@ -184,8 +185,10 @@ export default async function DashboardPage({ searchParams }: Props) {
           breakdown={breakdown}
         />
       ) : (
-        // Proper loading, empty and error states come in step 23.
-        <p className="text-muted">No price for right now yet.</p>
+        <EmptyState title="No prices for today yet">
+          Prices for {zone} haven&apos;t arrived. They are normally published
+          the day before, around 13.00. Try again in a little while.
+        </EmptyState>
       )}
 
       {shown.length > 0 && (

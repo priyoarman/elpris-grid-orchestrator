@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PriceChart } from "@/components/price-chart";
 import { PriceModeToggle } from "@/components/price-mode-toggle";
@@ -102,11 +103,14 @@ export default async function PricesPage({ searchParams }: Props) {
           />
         </>
       ) : (
-        <p className="text-muted">
+        <EmptyState
+          title={date > today ? "Not published yet" : "No prices for this day"}
+          action={{ href: "/prices", label: "Show today" }}
+        >
           {date > today
-            ? "These prices are not published yet. Tomorrow's prices arrive around 13.00."
-            : "No prices for this day."}
-        </p>
+            ? "Prices for a day are published the day before, around 13.00."
+            : "There is no price data for this day."}
+        </EmptyState>
       )}
     </section>
   );

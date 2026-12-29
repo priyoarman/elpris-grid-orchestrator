@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { PriceChart, type ChartLane } from "@/components/price-chart";
 import { getApi } from "@/lib/api";
@@ -90,16 +90,12 @@ export default async function SchedulePage() {
       )}
 
       {devices.length === 0 ? (
-        <p className="rounded-card border border-dashed border-border p-6 text-muted">
-          No devices to plan yet.{" "}
-          <Link
-            href="/devices/new"
-            className="font-medium text-foreground underline"
-          >
-            Add a device
-          </Link>{" "}
-          to see when it should run.
-        </p>
+        <EmptyState
+          title="No devices to plan yet"
+          action={{ href: "/devices/new", label: "Add a device" }}
+        >
+          Add your car, heat pump or home battery to see when it should run.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {devices.map((d) => {
@@ -140,7 +136,7 @@ export default async function SchedulePage() {
         </ul>
       )}
 
-      {chart.slots.length > 0 && (
+      {devices.length > 0 && chart.slots.length > 0 && (
         <PriceChart
           data={chart}
           title="When devices run"

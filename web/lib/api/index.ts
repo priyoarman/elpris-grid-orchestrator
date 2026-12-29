@@ -17,7 +17,10 @@ export function getApi(
 ): Api {
   const source = env.DATA_SOURCE ?? "mock";
 
-  if (source === "mock") return createMockApi();
+  if (source === "mock") {
+    // MOCK_DELAY_MS=1500 makes fake data slow, so loading states show.
+    return createMockApi({ delayMs: Number(env.MOCK_DELAY_MS) || 0 });
+  }
 
   if (source === "api") {
     if (!env.API_URL) {

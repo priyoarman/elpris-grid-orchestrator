@@ -118,3 +118,13 @@ describe("getSchedule", () => {
     await rm(dir, { recursive: true, force: true });
   });
 });
+
+test("delayMs slows the answers down", async () => {
+  const api = createMockApi({
+    now: () => new Date("2026-12-29T09:00:00Z"),
+    delayMs: 50,
+  });
+  const started = Date.now();
+  await api.getSpotPrices("DK1", "2026-12-29");
+  expect(Date.now() - started).toBeGreaterThanOrEqual(45);
+});

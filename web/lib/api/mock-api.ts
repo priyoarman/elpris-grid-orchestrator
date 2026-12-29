@@ -33,6 +33,8 @@ type MockOptions = {
   now?: () => Date;
   /** Where mock devices are saved. Default: $MOCK_DATA_DIR/devices.json, else web/.data/devices.json */
   deviceFile?: string;
+  /** Pretend the network is slow (milliseconds), to see loading states. */
+  delayMs?: number;
 };
 
 export function createMockApi({
@@ -41,7 +43,10 @@ export function createMockApi({
     process.env.MOCK_DATA_DIR ?? join(process.cwd(), ".data"),
     "devices.json",
   ),
+  delayMs = 0,
 }: MockOptions = {}): Api {
+  const slow = () =>
+    delayMs > 0 ? new Promise((done) => setTimeout(done, delayMs)) : undefined;
   const devices = createDeviceFileStore(deviceFile);
 
   function isPublished(date: string): boolean {
@@ -55,6 +60,7 @@ export function createMockApi({
 
   const api: Api = {
     async getSpotPrices(zone, date) {
+      await slow();
       if (!isPublished(date)) return [];
       return asIfFromServer(
         z.array(pricePointSchema),
@@ -76,7 +82,10 @@ export function createMockApi({
       return taxes && asIfFromServer(taxesSchema, taxes);
     },
 
-    getDevices: () => devices.list(),
+    getDevices: async () => {
+      await slow();
+      return devices.list();
+    },
     createDevice: (input) => devices.create(input),
     updateDevice: (device) => devices.update(device),
     deleteDevice: (id) => devices.remove(id),

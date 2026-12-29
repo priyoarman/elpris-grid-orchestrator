@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -30,10 +31,13 @@ export default async function DevicesPage() {
       </div>
 
       {devices.length === 0 ? (
-        <p className="rounded-card border border-dashed border-border p-6 text-muted">
-          No devices yet. Add your car, heat pump or home battery to see when
-          it&apos;s cheapest to run.
-        </p>
+        <EmptyState
+          title="No devices yet"
+          action={{ href: "/devices/new", label: "Add a device" }}
+        >
+          Add your car, heat pump or home battery to see when it&apos;s cheapest
+          to run.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {devices.map((d) => (
