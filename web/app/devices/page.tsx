@@ -1,13 +1,69 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
+import { getApi } from "@/lib/api";
+import { DEVICE_KIND_LABELS } from "@/lib/domain";
+import { formatClock, formatDuration } from "@/lib/time";
+import { DeleteButton } from "./delete-button";
 
 export const metadata: Metadata = { title: "Devices" };
 
-export default function DevicesPage() {
+export default async function DevicesPage() {
+  // Read the devices on every visit, not once at build time.
+  await connection();
+  const devices = await getApi().getDevices();
+
   return (
-    <PageHeader
-      title="Devices"
-      description="Your devices (EV, heat pump, battery) will show up here."
-    />
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <PageHeader
+          title="Devices"
+          description="Things that use a lot of power and can wait for cheaper hours."
+        />
+        <Link
+          href="/devices/new"
+          className="rounded-card bg-accent px-4 py-2 font-medium text-accent-foreground"
+        >
+          Add device
+        </Link>
+      </div>
+
+      {devices.length === 0 ? (
+        <p className="rounded-card border border-dashed border-border p-6 text-muted">
+          No devices yet. Add your car, heat pump or home battery to see when
+          it&apos;s cheapest to run.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {devices.map((d) => (
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-surface p-4"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium">{d.name}</span>
+                <span className="text-sm text-muted">
+                  {DEVICE_KIND_LABELS[d.kind]} · {d.powerKw} kW · runs{" "}
+                  {formatDuration(d.runMinutes)}{" "}
+                  {d.window.from === d.window.until
+                    ? "any time of day"
+                    : `between ${formatClock(d.window.from)}–${formatClock(d.window.until)}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Link
+                  href={`/devices/${d.id}`}
+                  className="rounded-sm px-2 py-1 text-sm font-medium hover:bg-background"
+                >
+                  Edit <span className="sr-only">{d.name}</span>
+                </Link>
+                <DeleteButton id={d.id} name={d.name} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

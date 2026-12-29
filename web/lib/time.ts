@@ -125,3 +125,16 @@ export function parseDateKey(
   // A real date survives the round trip; "2026-02-30" turns into "2026-03-02".
   return addDays(text, 0) === text ? text : fallback;
 }
+
+/** A stored "HH:MM" clock time in the Danish style, e.g. "22:00" -> "22.00". */
+export function formatClock(time: string): string {
+  return time.replace(":", ".");
+}
+
+/** Minutes as hours and minutes, e.g. 210 -> "3 h 30 min", 45 -> "45 min". */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}

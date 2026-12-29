@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import {
   addDays,
   dayBounds,
+  formatClock,
   formatDate,
+  formatDuration,
   formatTime,
   minutesSinceMidnight,
   parseDateKey,
@@ -101,5 +103,20 @@ describe("parseDateKey", () => {
 
   test("uses the first value if the parameter appears twice", () => {
     expect(parseDateKey(["2026-12-01", "2026-12-02"], "x")).toBe("2026-12-01");
+  });
+});
+
+describe("formatClock and formatDuration", () => {
+  test("Danish clock style", () => {
+    expect(formatClock("22:00")).toBe("22.00");
+  });
+
+  test("hours and minutes", () => {
+    expect([45, 60, 210, 1440].map(formatDuration)).toEqual([
+      "45 min",
+      "1 h",
+      "3 h 30 min",
+      "24 h",
+    ]);
   });
 });
